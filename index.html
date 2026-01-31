@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aura Scent | Premium Control</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root { 
+            --gold: #d4af37; 
+            --dark-gold: #aa841e;
+            --bg-dark: #0a0a0a;
+            --card-dark: #161616;
+        }
+        
+        body { 
+            background-color: var(--bg-dark); 
+            color: #ffffff;
+            font-family: 'Roboto', sans-serif; 
+            padding-bottom: 50px; 
+        }
+
+        /* Tok Yazı Tipi Başlıkları */
+        h3, h5, .gold-text {
+            font-family: 'Playfair Display', serif;
+            font-weight: 900;
+            letter-spacing: 1px;
+        }
+
+        .header { 
+            padding: 40px 0; 
+            text-align: center;
+            background: linear-gradient(to bottom, #1a1a1a, #0a0a0a);
+        }
+
+        .main-logo {
+            width: 120px; /* Logo boyutu */
+            margin-bottom: 15px;
+            filter: drop-shadow(0 0 10px rgba(212, 175, 55, 0.3));
+        }
+
+        .control-card { 
+            background: var(--card-dark); 
+            border-radius: 20px; 
+            padding: 30px; 
+            box-shadow: 0 20px 40px rgba(0,0,0,0.8); 
+            border: 1px solid rgba(212, 175, 55, 0.15);
+        }
+
+        .day-badge { 
+            cursor: pointer; 
+            border: 1px solid #333; 
+            border-radius: 10px; 
+            padding: 18px 5px; 
+            text-align: center; 
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); 
+            font-weight: bold;
+            background: #111;
+            color: #555;
+        }
+
+        .day-badge.active { 
+            background: linear-gradient(135deg, var(--gold), var(--dark-gold));
+            color: #000; 
+            border-color: var(--gold);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(212, 175, 55, 0.3);
+        }
+
+        .form-control {
+            background-color: #1a1a1a;
+            border: 1px solid #333;
+            color: gold;
+            font-weight: bold;
+            border-radius: 10px;
+        }
+
+        .btn-gold {
+            background: linear-gradient(135deg, var(--gold), var(--dark-gold));
+            color: #000;
+            font-weight: 900;
+            border: none;
+            border-radius: 15px;
+            text-transform: uppercase;
+            padding: 15px;
+            transition: 0.3s;
+        }
+
+        #statusText { color: var(--gold); font-size: 0.7rem; letter-spacing: 3px; margin-top: 10px; opacity: 0.8; }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <img src="logo.png" alt="Aura Scent Logo" class="main-logo">
+    <h3>AURA SCENT</h3>
+    <div id="statusText">PREMIUM FRAGRANCE TECHNOLOGY</div>
+</div>
+
+<div class="container">
+    <button id="connectBtn" class="btn btn-outline-warning w-100 mb-4 py-3 shadow-sm" style="border-radius: 15px; border: 1.5px solid var(--gold); color: var(--gold); font-weight: bold;">
+        ✧ BLUETOOTH SİSTEMİNE BAĞLAN
+    </button>
+
+    <div class="control-card">
+        <h5 class="text-center mb-4" style="color: var(--gold);">ÇALIŞMA TAKVİMİ</h5>
+        <div class="row row-cols-4 g-2 mb-4" id="dayPicker">
+            <div class="col"><div class="day-badge" data-val="1">PZT</div></div>
+            <div class="col"><div class="day-badge" data-val="2">SAL</div></div>
+            <div class="col"><div class="day-badge" data-val="3">ÇAR</div></div>
+            <div class="col"><div class="day-badge" data-val="4">PER</div></div>
+            <div class="col"><div class="day-badge" data-val="5">CUM</div></div>
+            <div class="col"><div class="day-badge" data-val="6">CMT</div></div>
+            <div class="col"><div class="day-badge" data-val="7">PAZ</div></div>
+        </div>
+
+        <h5 class="text-center mb-4" style="color: var(--gold);">PERİYOT AYARLARI</h5>
+        <div class="row g-3 mb-4">
+            <div class="col-6">
+                <label class="small text-muted mb-1">BAŞLANGIÇ</label>
+                <input type="time" id="startTime" class="form-control" value="09:00">
+            </div>
+            <div class="col-6">
+                <label class="small text-muted mb-1">BİTİŞ</label>
+                <input type="time" id="endTime" class="form-control" value="18:00">
+            </div>
+            <div class="col-6">
+                <label class="small text-muted mb-1">PÜSKÜRTME (SN)</label>
+                <input type="number" id="runTime" class="form-control" value="10">
+            </div>
+            <div class="col-6">
+                <label class="small text-muted mb-1">BEKLEME (SN)</label>
+                <input type="number" id="stopTime" class="form-control" value="50">
+            </div>
+        </div>
+
+        <button onclick="sendSettings()" class="btn btn-gold w-100 shadow">
+            YENİ AYARLARI AKTİF ET
+        </button>
+    </div>
+</div>
+
+<script>
+    let btChar;
+    let selectedDays = [];
+
+    document.querySelectorAll('.day-badge').forEach(item => {
+        item.addEventListener('click', () => {
+            const val = item.getAttribute('data-val');
+            item.classList.toggle('active');
+            if (item.classList.contains('active')) {
+                selectedDays.push(val);
+            } else {
+                selectedDays = selectedDays.filter(d => d !== val);
+            }
+        });
+    });
+
+    async function connectBluetooth() {
+        try {
+            const device = await navigator.bluetooth.requestDevice({
+                filters: [{ namePrefix: 'HC' }],
+                optionalServices: ['0000ffe0-0000-1000-8000-00805f9b34fb']
+            });
+            const server = await device.gatt.connect();
+            const service = await server.getPrimaryService('0000ffe0-0000-1000-8000-00805f9b34fb');
+            btChar = await service.getCharacteristic('0000ffe1-0000-1000-8000-00805f9b34fb');
+            
+            document.getElementById('statusText').innerText = "SİSTEM ÇEVRİMİÇİ";
+            document.getElementById('connectBtn').innerText = "SİSTEM BAĞLANDI ✅";
+            document.getElementById('connectBtn').style.background = "rgba(212, 175, 55, 0.2)";
+        } catch (err) {
+            alert("Bağlantı başarısız.");
+        }
+    }
+
+    async function sendSettings() {
+        if (!btChar) return alert("Bağlantı yok.");
+        const payload = `${selectedDays.sort().join(',')}|${document.getElementById('startTime').value}|${document.getElementById('endTime').value}|${document.getElementById('runTime').value}|${document.getElementById('stopTime').value}\n`;
+        const encoder = new TextEncoder();
+        await btChar.writeValue(encoder.encode(payload));
+        alert("Başarıyla iletildi.");
+    }
+
+    document.getElementById('connectBtn').addEventListener('click', connectBluetooth);
+</script>
+</body>
+</html>
